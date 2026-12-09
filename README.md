@@ -43,10 +43,15 @@ Do dung lượng bộ trọng số mô hình vượt quá giới hạn tải lê
 
 ---
 
-## 4. Cấu trúc Repository & Hướng dẫn tái lập thực nghiệm
+## 4. Cách cài đặt thực nghiệm & Tái lập kết quả
 
-```text
-vongooctien4651130026/
-├── README.md                  # Tài liệu giới thiệu dự án và hướng dẫn chạy thực nghiệm
-└── notebooks/
-    └── code.ipynb             # Mã nguồn toàn bộ quy trình (EDA, TF-IDF, QLoRA SFT, Ablation Study & Web Gradio)
+### 4.1. Yêu cầu phần cứng và môi trường
+* **Nền tảng thực thi:** Google Colab (hoặc máy cục bộ Linux/Windows có hỗ trợ CUDA).
+* **Phần cứng khuyến nghị:** GPU **NVIDIA Tesla T4 (15 GB VRAM)** trở lên (lượng tử hóa QLoRA 4-bit tiêu thụ dưới 6 GB VRAM).
+* **Ngôn ngữ lập trình:** Python `3.10+`.
+
+### 4.2. Cài đặt các thư viện phụ thuộc
+Mở tệp `notebooks/code.ipynb` trên Google Colab, chọn **Runtime → Change runtime type → T4 GPU**, sau đó cài đặt các thư viện cần thiết (đã tích hợp sẵn ở đầu **Ô Code 3**):
+
+```bash
+pip install -q transformers accelerate peft bitsandbytes datasets sacrebleu nltk gradio openpyxl scikit-learn pandas numpy matplotlib seaborn joblib
