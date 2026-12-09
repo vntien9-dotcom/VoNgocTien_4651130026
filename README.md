@@ -55,3 +55,13 @@ Mở tệp `notebooks/code.ipynb` trên Google Colab, chọn **Runtime → Chang
 
 ```bash
 pip install -q transformers accelerate peft bitsandbytes datasets sacrebleu nltk gradio openpyxl scikit-learn pandas numpy matplotlib seaborn joblib
+
+## 📂 Dữ liệu & Tài nguyên thực nghiệm
+
+- **Bộ dữ liệu gốc (Kaggle - IWSLT15 English-Vietnamese, 1.268 mẫu hợp lệ):**  
+  Tải trực tiếp hai tệp `tst2013.en.txt` và `tst2013.vi.txt` tại:  
+  👉 https://www.kaggle.com/datasets/tuannguyenvananh/iwslt15-englishvietnamese
+
+- **Kho dữ liệu đã làm sạch (80% Train: 1.017 mẫu / 20% Test: 251 mẫu) & Trọng số mô hình (`DichMay_LLM_Dataset`):**  
+  Bao gồm bộ truy xuất `tfidf_retriever.pkl`, kho tri thức `train_knowledge_base.pkl` và bộ điều hợp `lora_reasoning_adapter` trên Google Drive.
+```[cite: 19, 27, 42, 52]
