@@ -40,8 +40,7 @@ Dự án xây dựng hệ thống dịch máy Anh – Việt dựa trên kỹ th
 
 \#\# 3\. Hướng dẫn tái lập thực nghiệm
 
-1\. Tải thư mục \`data/\` lên Google Drive tại đường dẫn \`/content/drive/MyDrive/DichMay\_LLM\_Dataset/\`.
-
+1\. Tải thư mục \`data/\` lên Google Drive tại đường dẫn https://drive.google.com/drive/folders/1UvJehXTFx-cuvAdAUyCASKuoEahEifNp?usp=sharing
 2\. Mở tệp \`notebooks/DichMay\_LLM\_SuyLuan\_R1\_T1.ipynb\` trên \*\*Google Colab\*\* (chọn Runtime \*\*T4 GPU\*\*).
 
 3\. Chạy tuần tự từ \*\*Ô Code 1\*\* đến \*\*Ô Code 5\*\* để tiền xử lý dữ liệu, huấn luyện Cold-Start SFT, đánh giá Ablation Study và khởi chạy giao diện Web Gradio.
