@@ -53,8 +53,6 @@ Do dung lượng bộ trọng số mô hình vượt quá giới hạn tải lê
 ### 4.2. Cài đặt các thư viện phụ thuộc
 Mở tệp `notebooks/code.ipynb` trên Google Colab, chọn **Runtime → Change runtime type → T4 GPU**, sau đó cài đặt các thư viện cần thiết (đã tích hợp sẵn ở đầu **Ô Code 3**):
 
-```bash
-pip install -q transformers accelerate peft bitsandbytes datasets sacrebleu nltk gradio openpyxl scikit-learn pandas numpy matplotlib seaborn joblib
 
 ## 📂 Dữ liệu & Tài nguyên thực nghiệm
 
@@ -64,4 +62,7 @@ pip install -q transformers accelerate peft bitsandbytes datasets sacrebleu nltk
 
 - **Kho dữ liệu đã làm sạch (80% Train: 1.017 mẫu / 20% Test: 251 mẫu) & Trọng số mô hình (`DichMay_LLM_Dataset`):**  
   Bao gồm bộ truy xuất `tfidf_retriever.pkl`, kho tri thức `train_knowledge_base.pkl` và bộ điều hợp `lora_reasoning_adapter` trên Google Drive.
+```[cite: 19, 27, 42, 52]
+```bash
+pip install -q transformers accelerate peft bitsandbytes datasets sacrebleu nltk gradio openpyxl scikit-learn pandas numpy matplotlib seaborn joblib 
 ```[cite: 19, 27, 42, 52]
