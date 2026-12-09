@@ -1,48 +1,52 @@
-\# Nghiên cứu ứng dụng Mô hình Ngôn ngữ Lớn trong Dịch máy dựa trên kỹ thuật suy luận (R1-T1)
+# Nghiên cứu ứng dụng Mô hình Ngôn ngữ Lớn trong Dịch máy dựa trên kỹ thuật suy luận (R1-T1)
 
-&nbsp;
+![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)
+![Model](https://img.shields.io/badge/Base%20Model-Qwen2.5--3B--Instruct-purple.svg)
+![Method](https://img.shields.io/badge/Technique-QLoRA%204--bit%20%7C%20R1--T1%20Reasoning-green.svg)
+![UI](https://img.shields.io/badge/Demo-Gradio%20Web%20App-orange.svg)
 
-\- \*\*Sinh viên thực hiện:\*\* Võ Ngọc Tiên (MSV: 4651130026 – Lớp Sư phạm Tin học K46)
+> **Báo cáo Tiểu luận Kết thúc Học phần:** Nhập môn Học máy (Mã LHP: `261105025901`)  
+> **Đơn vị:** Khoa Sư phạm – Trường Đại học Quy Nhơn  
+> **Sinh viên thực hiện:** Võ Ngọc Tiên (MSV: `4651130026` – Lớp Sư phạm Tin học K46)  
+> **Giảng viên hướng dẫn:** TS. Lê Quang Hùng
 
-\- \*\*Học phần:\*\* Nhập môn Học máy (Mã LHP: 261105025901\) – Trường Đại học Quy Nhơn
+---
 
-\- \*\*Giảng viên hướng dẫn:\*\* TS. Lê Quang Hùng
+## 1. Giới thiệu tổng quan
+Dự án xây dựng hệ thống dịch máy Anh – Việt dựa trên kỹ thuật suy luận chuỗi tư duy tường minh (`<think>...</think>` trước khi sinh bản dịch `<translation>...</translation>`) theo kiến trúc **R1-T1**, tối ưu hóa để huấn luyện và suy luận hiệu quả trên phần cứng phổ thông (Google Colab GPU T4 15 GB):
 
-&nbsp;
+* **Mô hình nền (Backbone):** `Qwen/Qwen2.5-3B-Instruct` lượng tử hóa 4-bit NF4 kết hợp Double Quantization và bộ điều hợp QLoRA ($r = 16, \alpha = 32$).
+* **Truy xuất ngữ cảnh (In-Context Retrieval):** Mô hình hóa không gian vector TF-IDF (3.000 đặc trưng, 1–2 gram) trích xuất Top-2 cặp câu song ngữ tương đồng nhất từ tập huấn luyện để làm mẫu tham chiếu.
+* **Chiến lược chống rò rỉ dữ liệu (Data Leakage Prevention):** Chuẩn hóa 1.268 cặp câu bộ dữ liệu IWSLT15 (`tst2013`, 1.252 câu nguồn độc nhất) và phân chia 80% Train (1.017 mẫu) / 20% Test (251 mẫu) bằng thuật toán `GroupShuffleSplit` theo câu tiếng Anh (`Overlap = 0`).
+* **Triển khai giao diện trực quan:** Đóng gói thành ứng dụng Web tương tác trực tuyến bằng thư viện **Gradio**, hiển thị đồng thời bản dịch suy luận, chuỗi lập luận 3 bước và bản dịch đối chiếu Baseline.
 
-\#\# 1\. Giới thiệu
+---
 
-Dự án xây dựng hệ thống dịch máy Anh – Việt dựa trên kỹ thuật suy luận chuỗi tư duy tường minh (\`\<think\>...\</think\>\` trước \`\<translation\>...\</translation\>\`) theo kiến trúc \*\*R1-T1\*\*, kết hợp:
+## 2. Kết quả thực nghiệm (Ablation Study trên tập Test 20% – 251 câu)
 
-\- \*\*Mô hình nền:\*\* \`Qwen/Qwen2.5-3B-Instruct\` lượng tử hóa 4-bit NF4 \+ Double Quantization.
+| Cấu hình mô hình | BLEU (%) | chrF++ (%) | METEOR (%) | Tỷ lệ đạt chuẩn (%) | R1-T1 Reward (%) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Base LLM gốc (Zero-shot trực tiếp) | 20,91 | 39,66 | 41,50 | 28,69 | 31,60 |
+| SFT Direct (Dịch thẳng không suy luận) | 30,74 | 50,22 | 53,64 | 49,80 | 39,98 |
+| **Mô hình R1-T1 Đề xuất (`<think>` + SFT + TF-IDF)** | **31,46** | **50,66** | **53,88** | **51,39** | **60,20** |
 
-\- \*\*Truy xuất ngữ cảnh:\*\* TF-IDF (3.000 đặc trưng, 1–2 gram) trích xuất Top-2 cặp câu song ngữ tương đồng từ tập huấn luyện.
+**Điểm nhấn định lượng & định tính:**
+* **Khắc phục lỗi rò rỉ ngôn ngữ:** Xóa bỏ hoàn toàn hiện tượng lẫn ký tự chữ Hán (ví dụ: `nhân格识`) thường gặp ở mô hình gốc 3B khi dịch sang tiếng Việt.
+* **Bứt phá ở câu dài và phức tạp (> 25 từ):** Tỷ lệ bản dịch đạt chuẩn tăng từ **22,0%** (Base LLM) lên **52,5%** (gấp **2,38 lần**), đồng thời cắt giảm **31,84%** tổng số câu cần hậu hiệu đính trên toàn tập kiểm thử.
 
-\- \*\*Chiến lược chống rò rỉ dữ liệu:\*\* Phân chia 80% Train (1.017 mẫu) / 20% Test (251 mẫu) bằng \`GroupShuffleSplit\` theo câu nguồn (\`Overlap \= 0\`).
+---
 
-\- \*\*Triển khai giao diện:\*\* Ứng dụng Web tương tác trực tuyến bằng thư viện \*\*Gradio\*\*.
+## 3. Dữ liệu thực nghiệm & Trọng số mô hình (Google Drive)
+Do dung lượng bộ trọng số mô hình vượt quá giới hạn tải lên trực tiếp của GitHub, toàn bộ bộ dữ liệu gốc (`tst2013`), bộ truy xuất TF-IDF (`tfidf_retriever.pkl`), cơ sở tri thức huấn luyện (`train_knowledge_base.pkl`), trọng số tinh chỉnh (`lora_reasoning_adapter`) và bảng kết quả đánh giá chi tiết được lưu trữ công khai tại Google Drive:
 
-&nbsp;
+* 📂 **Thư mục dữ liệu & mô hình đầy đủ:** [Truy cập Google Drive (`DichMay_LLM_Dataset`)](https://drive.google.com/drive/folders/1UvJehXTFx-cuvAdAUyCASKuoEahEifNp?usp=sharing)
 
-\#\# 2\. Kết quả thực nghiệm chính (Tập Kiểm thử độc lập 20% – 251 câu)
+---
 
-\| Cấu hình mô hình \| BLEU (%) \| chrF++ (%) \| METEOR (%) \| Đạt chuẩn (%) \| R1-T1 Reward (%) \|
+## 4. Cấu trúc Repository & Hướng dẫn tái lập thực nghiệm
 
-\| :--- \| :---: \| :---: \| :---: \| :---: \| :---: \|
-
-\| Base LLM gốc (Zero-shot trực tiếp) \| 20,91 \| 39,66 \| 41,50 \| 28,69 \| 31,60 \|
-
-\| SFT Direct (Dịch thẳng không suy luận) \| 30,74 \| 50,22 \| 53,64 \| 49,80 \| 39,98 \|
-
-\| \*\*Mô hình R1-T1 Đề xuất (\`\<think\>\` \+ SFT \+ TF-IDF)\*\* \| \*\*31,46\*\* \| \*\*50,66\*\* \| \*\*53,88\*\* \| \*\*51,39\*\* \| \*\*60,20\*\* \|
-
-&nbsp;
-
-\#\# 3\. Hướng dẫn tái lập thực nghiệm
-
-1\. Tải thư mục \`data/\` lên Google Drive tại đường dẫn https://drive.google.com/drive/folders/1UvJehXTFx-cuvAdAUyCASKuoEahEifNp?usp=sharing
-2\. Mở tệp \`notebooks/code.ipynb trên \*\*Google Colab\*\* (chọn Runtime \*\*T4 GPU\*\*).
-
-3\. Chạy tuần tự từ \*\*Ô Code 1\*\* đến \*\*Ô Code 5\*\* để tiền xử lý dữ liệu, huấn luyện Cold-Start SFT, đánh giá Ablation Study và khởi chạy giao diện Web Gradio.
-
-\`\`\`\[cite: 67, 81, 82\]
+```text
+vongooctien4651130026/
+├── README.md                  # Tài liệu giới thiệu dự án và hướng dẫn chạy thực nghiệm
+└── notebooks/
+    └── code.ipynb             # Mã nguồn toàn bộ quy trình (EDA, TF-IDF, QLoRA SFT, Ablation Study & Web Gradio)
